@@ -22,6 +22,19 @@ const userSchema = new mongoose.Schema({
     enum: ["host", "guest"],
     default: "host",
   },
+
+  otp: {
+    type: String,
+  },
+  
+  otpExpiration: {
+    type: Date,
+  },
+  
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const User = mongoose.model("User", userSchema);

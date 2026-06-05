@@ -104,4 +104,75 @@ const getMyProfile = async(req, res) => {
   }
 }
 
-module.exports = { registerUser, loginUser, getMyProfile };
+const forgotPassword = async(req, res) => {
+  try{
+    const { email } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    } else{
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      const otpExpiration = new Date(Date.now() + 10 * 60 * 1000);
+
+      if(user.otp && user.otpExpiration > Date.now()){
+        return res.json({
+          success: false,
+          message: "An OTP has already been sent to this email. Please wait before requesting a new one.",
+        })
+      }
+      user.otp = otp;
+      user.otpExpiration = otpExpiration;
+      await user.save();
+      return res.json({
+        success: true,
+        message: "OTP sent successfully to email",
+        otp: user.otp,
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+  });
+}
+}
+
+const verifyOtp = async(req, res) => {
+  const { email, otp } = req.body;
+
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    res.status(404).json({
+      success: false,
+      message: "User not found",
+    })
+  }
+  
+  if(!user.otp || !user.otpExpiration){
+    res.json({
+      success: false,
+      message: "No OTP found for this user. Please request a new one.",
+    })
+  }
+
+  if(otp == user.otp && user.otpExpiration > Date.now()){
+    res.json({
+      success: true,
+      message: "OTP verified successfully!",
+      data: user,
+    })
+  } else{
+    res.json({
+      success: false,
+      message: "Invalid OTP",
+    })
+  }
+}
+
+module.exports = { registerUser, loginUser, getMyProfile, forgotPassword, verifyOtp };
