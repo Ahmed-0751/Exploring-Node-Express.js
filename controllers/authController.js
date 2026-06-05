@@ -166,7 +166,10 @@ const verifyOtp = async(req, res) => {
       success: true,
       message: "OTP verified successfully!",
       data: user,
-    })
+    });
+    user.otp = null;
+    user.otpExpiration = null;
+    await user.save();
   } else{
     res.json({
       success: false,
@@ -175,4 +178,49 @@ const verifyOtp = async(req, res) => {
   }
 }
 
-module.exports = { registerUser, loginUser, getMyProfile, forgotPassword, verifyOtp };
+const updateProfile = async(req, res) => {
+  try{
+    const { name, phone, email } = req.body;
+    const { id } = req.params;
+    const user = await User.findById(id);
+
+    if(!user){
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    user.name = name || user.name;
+    user.phone = phone || user.phone;
+    user.email = email || user.email;
+
+    const profilePicture = req.files?.profilePicture?.[0];
+
+
+    if (profilePicture) {
+      const imagePath = profilePicture.filename || profilePicture.path;
+      user.profilePicture = `/uploads/${imagePath}`;
+      
+    }
+
+    
+    await user.save();
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      data: user,
+      file: profilePicture?.originalname,
+
+    });
+
+
+  } catch(error){
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+}
+
+module.exports = { registerUser, loginUser, getMyProfile, forgotPassword, verifyOtp, updateProfile }; 

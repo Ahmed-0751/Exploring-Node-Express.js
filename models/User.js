@@ -12,6 +12,14 @@ const userSchema = new mongoose.Schema({
     unique: true,
   },
 
+  phone: {
+    type: String,
+  },
+
+  profilePicture: {
+    type: String,
+  },
+
   password: {
     type: String,
     required: true,
