@@ -14,12 +14,14 @@ const {
   forgotPassword,
   verifyOtp,
   updateProfile,
+  resetPassword,
 } = require("../controllers/authController");
 
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.post("/forgotPasssword", forgotPassword);
 router.post("/verifyOtp", verifyOtp);
+router.post("/resetPassword", resetPassword);
 router.get("/myProfile", protect, getMyProfile);
 router.put(
   "/updateProfile/:id",

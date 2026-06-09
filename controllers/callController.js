@@ -53,4 +53,22 @@ const createCall = async (req, res) => {
   }
 };
 
-module.exports = { createCall };
+const getScheduledCalls = async (req, res) => {
+  try {
+    const host = req.user._id;
+
+    const calls = await Call.find({ host });
+
+    res.status(200).json({
+      success: true,
+      data: calls,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+module.exports = { createCall, getScheduledCalls };

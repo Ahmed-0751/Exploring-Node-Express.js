@@ -45,7 +45,7 @@ const callSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["scheduled", "completed", "cancelled"],
+      enum: ["scheduled", "completed", "cancelled", "missed"],
       default: "scheduled",
     },
   },

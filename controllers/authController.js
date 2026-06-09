@@ -178,6 +178,35 @@ const verifyOtp = async(req, res) => {
   }
 }
 
+const resetPassword = async(req, res) => {
+  try{
+    const { email, newPassword } = req.body;
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Password reset successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+}
+
 const updateProfile = async(req, res) => {
   try{
     const { name, phone, email } = req.body;
@@ -201,7 +230,7 @@ const updateProfile = async(req, res) => {
     if (profilePicture) {
       const imagePath = profilePicture.filename || profilePicture.path;
       user.profilePicture = `/uploads/${imagePath}`;
-      
+    
     }
 
     
@@ -223,4 +252,4 @@ const updateProfile = async(req, res) => {
   }
 }
 
-module.exports = { registerUser, loginUser, getMyProfile, forgotPassword, verifyOtp, updateProfile }; 
+module.exports = { registerUser, loginUser, getMyProfile, forgotPassword, verifyOtp, resetPassword, updateProfile }; 
